@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Clinic Booking</title>
+
+<style>
+body {
+    font-family: Arial;
+    margin: 0;
+    padding: 20px;
+    background: #f4f6f8;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+h2 {
+    text-align: center;
+}
+
+input, select, button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 16px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #2c7be5;
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #1a5ec8;
+}
+
+.slot {
+    padding: 10px;
+    margin: 5px;
+    display: inline-block;
+    border-radius: 6px;
+    cursor: pointer;
+    background: #e9f2ff;
+}
+
+.slot.selected {
+    background: #28a745;
+    color: white;
+}
+
+.slot.taken {
+    background: #dc3545;
+    color: white;
+    cursor: not-allowed;
+}
+
+.success {
+    text-align: center;
+    color: green;
+    font-weight: bold;
+    margin-top: 15px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<select id="lang" onchange="changeLang()">
+<option value="en">English</option>
+<option value="ar">العربية</option>
+</select>
+
+<h2 id="title">Cardiology Appointment Booking</h2>
+
+<input id="name" placeholder="Full Name">
+<input id="phone" placeholder="Phone Number">
+<input id="age" type="number" placeholder="Age">
+
+<select id="reason">
+<option>Reason for visit</option>
+<option>Consultation</option>
+<option>Follow-up</option>
+<option>ECG</option>
+<option>Heart Pain</option>
+</select>
+
+<h3 id="chooseTime">Choose Time</h3>
+<div id="slots"></div>
+
+<button onclick="book()">Book Appointment</button>
+
+<div class="success" id="msg"></div>
+
+</div>
+
+<script>
+
+let selectedSlot = "";
+const takenSlots = [];
+
+function generateSlots() {
+    const container = document.getElementById("slots");
+    container.innerHTML = "";
+
+    let start = 12; // 12 PM
+    let end = 24;   // 12 AM
+
+    for (let hour = start; hour < end; hour++) {
+        let time = hour + ":00";
+
+        let div = document.createElement("div");
+        div.className = "slot";
+        div.innerText = time;
+
+        if (takenSlots.includes(time)) {
+            div.classList.add("taken");
+        } else {
+            div.onclick = () => {
+                selectedSlot = time;
+                document.querySelectorAll(".slot").forEach(s => s.classList.remove("selected"));
+                div.classList.add("selected");
+            };
+        }
+
+        container.appendChild(div);
+    }
+}
+
+generateSlots();
+
+function book() {
+    if (!selectedSlot) {
+        alert("Please select a time");
+        return;
+    }
+
+    takenSlots.push(selectedSlot);
+    generateSlots();
+
+    document.getElementById("msg").innerText =
+        "✅ Booking Successful!";
+
+    // EMAIL NOTIFICATION
+    window.location.href =
+    "mailto:joetawm99@gmail.com?subject=New Appointment&body=" +
+    "Name: " + document.getElementById("name").value +
+    "%0APhone: " + document.getElementById("phone").value +
+    "%0AAge: " + document.getElementById("age").value +
+    "%0AReason: " + document.getElementById("reason").value +
+    "%0ATime: " + selectedSlot;
+}
+
+function changeLang() {
+    let lang = document.getElementById("lang").value;
+
+    if (lang === "ar") {
+        document.body.dir = "rtl";
+        document.getElementById("title").innerText = "حجز موعد طبيب القلب";
+        document.getElementById("chooseTime").innerText = "اختر الوقت";
+        document.getElementById("name").placeholder = "الاسم الكامل";
+        document.getElementById("phone").placeholder = "رقم الهاتف";
+        document.getElementById("age").placeholder = "العمر";
+        document.getElementById("msg").innerText = "";
+    } else {
+        document.body.dir = "ltr";
+        document.getElementById("title").innerText = "Cardiology Appointment Booking";
+        document.getElementById("chooseTime").innerText = "Choose Time";
+        document.getElementById("name").placeholder = "Full Name";
+        document.getElementById("phone").placeholder = "Phone Number";
+        document.getElementById("age").placeholder = "Age";
+        document.getElementById("msg").innerText = "";
+    }
+}
+
+</script>
+
+</body>
+</html>
